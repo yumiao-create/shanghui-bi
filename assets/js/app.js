@@ -64,6 +64,7 @@
   const charts = {};
   let filtered = [];
   const isPublic = () => !!(state.meta && state.meta['版本'] === 'public');
+  const isLockedInternal = () => !!(state.meta && state.meta['版本'] === 'public' && state.meta['内部加密']);
 
   /* ------------------------------------------------------------ 工具 */
   function countBy(list, key) {
@@ -154,9 +155,18 @@
     const btn = $('#refreshBtn');
     if (isRefresh) btn.classList.add('spin');
     try {
-      const res = await fetch('data/members.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const json = await res.json();
+      let json = null;
+      try {
+        const cached = sessionStorage.getItem('shjc.internalData');
+        if (cached) json = JSON.parse(cached);
+      } catch (e) {
+        json = null;
+      }
+      if (!json || !Array.isArray(json.members) || !json.members.length) {
+        const res = await fetch('data/members.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        json = await res.json();
+      }
       state.all = Array.isArray(json) ? json : json.members || [];
       state.meta = json.meta || {};
       if (!state.all.length) throw new Error('数据为空');
@@ -1749,7 +1759,14 @@
     if (qs.get('view') === 'province') state.view = 'province';
     const meta = state.meta || {};
     $('#updatedAt').textContent = (meta['生成时间'] || '—').replace(/-/g, '.');
-    if (meta['版本'] === 'public') document.body.classList.add('public');
+    if (meta['版本'] === 'public') {
+      document.body.classList.add('public');
+      if (meta['内部加密']) document.body.classList.add('hybrid');
+    }
+    const internalBtn = $('#internalBtn');
+    if (internalBtn) {
+      internalBtn.title = isLockedInternal() ? '进入内部模式（需要密码）' : '显示会员姓名等内部信息';
+    }
     const cutoff = meta['统计截止'] || '';
     $('#heroDate').textContent = cutoff ? cutoff.replace(/-/g, '.') : '—';
 
@@ -1762,7 +1779,7 @@
 
     buildDropdowns();
     try {
-      if (sessionStorage.getItem('shjc.internal') === '1') {
+      if (!isPublic() && sessionStorage.getItem('shjc.internal') === '1') {
         state.internal = true;
         document.body.classList.add('internal');
         $('#internalBtn').classList.add('on');
@@ -1832,16 +1849,128 @@
     }
   }
 
+  /* ------------------------------------------------------------ 内部模式加密解锁 */
+  let internalUnlockBusy = false;
+
+  function b64ToBytes(b64) {
+    const bin = atob(String(b64 || ''));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function openInternalLogin() {
+    const modal = $('#internalLoginModal');
+    if (!modal) return;
+    modal.classList.add('on');
+    const input = $('#internalPassword');
+    const msg = $('#internalLoginMsg');
+    if (msg) msg.textContent = '';
+    if (input) {
+      input.value = '';
+      setTimeout(() => input.focus(), 60);
+    }
+  }
+
+  function closeInternalLogin() {
+    const modal = $('#internalLoginModal');
+    if (modal) modal.classList.remove('on');
+    const input = $('#internalPassword');
+    if (input) input.value = '';
+  }
+
+  async function unlockInternal() {
+    if (internalUnlockBusy) return;
+    const input = $('#internalPassword');
+    const msg = $('#internalLoginMsg');
+    const btn = $('#internalLoginConfirm');
+    const pwd = input ? input.value : '';
+    if (!pwd) {
+      if (msg) msg.textContent = '请输入内部模式密码';
+      return;
+    }
+    const wc = window.crypto;
+    if (!wc || !wc.subtle) {
+      if (msg) msg.textContent = '当前浏览器不支持加密解锁，请使用较新的 Chrome / Edge / Safari';
+      return;
+    }
+    internalUnlockBusy = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '解锁中…';
+    }
+    if (msg) msg.textContent = '';
+    try {
+      const res = await fetch('data/internal.enc.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.json();
+      const salt = b64ToBytes(blob.salt);
+      const iv = b64ToBytes(blob.iv);
+      const cipher = b64ToBytes(blob.ciphertext);
+      const iterations = Number(blob.iterations) || 300000;
+      const keyMaterial = await wc.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(pwd),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      const key = await wc.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const plain = await wc.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher);
+      const plainText = new TextDecoder().decode(plain);
+      const data = JSON.parse(plainText);
+      if (!data || !Array.isArray(data.members) || !data.members.length) {
+        throw new Error('内部数据格式不正确');
+      }
+      sessionStorage.setItem('shjc.internalData', plainText);
+      sessionStorage.setItem('shjc.internal', '1');
+      location.reload();
+    } catch (err) {
+      console.warn('内部模式解锁失败', err);
+      if (msg) msg.textContent = '密码不正确，或内部数据读取失败，请重试。';
+      if (input) input.select();
+    } finally {
+      internalUnlockBusy = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '解锁';
+      }
+    }
+  }
+
   /* ------------------------------------------------------------ 交互绑定 */
   function bindStatic() {
     $('#refreshBtn').onclick = () => loadData(true);
-    $('#internalBtn').onclick = () => setInternal(!state.internal);
+    $('#internalBtn').onclick = () => {
+      if (isLockedInternal()) {
+        openInternalLogin();
+        return;
+      }
+      setInternal(!state.internal);
+    };
+    $('#internalLoginConfirm').onclick = unlockInternal;
+    $('#internalLoginCancel').onclick = closeInternalLogin;
+    $('#internalPassword').onkeydown = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        unlockInternal();
+      }
+    };
+    $('#internalLoginModal').onclick = (e) => {
+      if (e.target && e.target.id === 'internalLoginModal') closeInternalLogin();
+    };
     $('#exportBtn').onclick = exportCSV;
     $('#ageWarnExport').onclick = exportAgeList;
     $('#drawerClose').onclick = closeDrawer;
     $('#drawerMask').onclick = closeDrawer;
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeDrawer(); $('#kpiModal').classList.remove('on'); }
+      if (e.key === 'Escape') { closeDrawer(); $('#kpiModal').classList.remove('on'); closeInternalLogin(); }
     });
 
     $('#fsBtn').onclick = () => {

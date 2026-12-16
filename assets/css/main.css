@@ -1005,6 +1005,7 @@ body.public #cardTenure,
 body.public #cardDeeds,
 body.public #cardAgeWarn { grid-column: span 4; }
 body.public #corpCard .corp-tags { margin-top: 12px; gap: 8px; }
+body.public.hybrid #internalBtn { display: inline-flex !important; }
 
 /* 内部模式 */
 .btn.on {
@@ -1153,7 +1154,7 @@ button.corp-tag:hover { border-color: rgba(93, 227, 210, 0.45); background: rgba
 
 .field { margin-bottom: 14px; }
 .field label { display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.12em; color: var(--t4); }
-.field select, .field input[type="text"] {
+.field select, .field input[type="text"], .field input[type="password"] {
   width: 100%;
   height: 40px;
   padding: 0 12px;

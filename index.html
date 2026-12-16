@@ -450,6 +450,23 @@
   </div>
 </div>
 
+<!-- 内部模式密码 -->
+<div class="modal-mask" id="internalLoginModal">
+  <div class="modal">
+    <h3>进入内部模式</h3>
+    <p class="hint">内部数据已加密保存。请输入内部模式密码，解锁后可在当前标签页查看会费、考核等内部信息。</p>
+    <div class="field">
+      <label>内部模式密码</label>
+      <input type="password" id="internalPassword" autocomplete="off" placeholder="请输入内部模式密码">
+    </div>
+    <p class="hint" id="internalLoginMsg" style="color: #FFB4A8; min-height: 1em; margin-bottom: 0;"></p>
+    <div class="modal-foot">
+      <button class="btn" id="internalLoginCancel" type="button">取消</button>
+      <button class="btn primary" id="internalLoginConfirm" type="button">解锁</button>
+    </div>
+  </div>
+</div>
+
 <script src="assets/vendor/echarts.min.js"></script>
 <script src="assets/js/geo.js"></script>
 <script src="assets/js/app.js"></script>
