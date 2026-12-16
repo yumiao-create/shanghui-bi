@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沈阳市年轻一代民营企业家商会 · 会员数据看板</title>
+<meta name="description" content="沈阳市年轻一代民营企业家商会会员数据看板：会员结构、地理分布、行业构成与入会趋势。">
+<link rel="icon" href="assets/img/logo.jpg">
+<link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+<div class="bg-layer" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="aurora a1"></div>
+  <div class="aurora a2"></div>
+  <div class="aurora a3"></div>
+  <div class="bg-vignette"></div>
+  <div class="bg-noise"></div>
+</div>
+
+<div class="shell">
+
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>沈阳市年轻一代民营企业家商会</h1>
+        <p>Shenyang Young Entrepreneurs Chamber · Data Intelligence</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="sync"><span class="pulse"></span>数据同步 <b id="updatedAt">—</b></div>
+      <button class="btn" id="internalBtn" title="显示会员姓名等内部信息">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        内部模式
+      </button>
+      <button class="btn" id="refreshBtn" title="重新载入数据">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        刷新
+      </button>
+      <button class="btn icon" id="fsBtn" title="全屏展示">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 标题 + 筛选 -->
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Membership Intelligence</span>
+      <h2>商会会员全景画像</h2>
+      <p class="hero-desc">
+        覆盖 <b id="heroDistricts">—</b> 个区县<span class="dot">·</span><b id="heroIndustries">—</b> 个行业门类<span class="dot">·</span>数据截至 <b id="heroDate">—</b>
+      </p>
+    </div>
+
+    <div class="filters">
+      <div class="dd on" data-key="position">
+        <button class="dd-btn" type="button"><span class="k">职位</span><span class="v">全部</span><span class="chev"></span></button>
+        <div class="dd-panel"></div>
+      </div>
+      <div class="dd on" data-key="industry">
+        <button class="dd-btn" type="button"><span class="k">行业</span><span class="v">全部</span><span class="chev"></span></button>
+        <div class="dd-panel"></div>
+      </div>
+      <div class="dd on" data-key="district">
+        <button class="dd-btn" type="button"><span class="k">区域</span><span class="v">全部</span><span class="chev"></span></button>
+        <div class="dd-panel"></div>
+      </div>
+      <div class="dd on" data-key="year">
+        <button class="dd-btn" type="button"><span class="k">入会</span><span class="v">全部</span><span class="chev"></span></button>
+        <div class="dd-panel"></div>
+      </div>
+      <div class="seg" id="segGender">
+        <button type="button" class="on" data-v="all">全部</button>
+        <button type="button" data-v="男">男</button>
+        <button type="button" data-v="女">女</button>
+      </div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="gSearch" type="search" placeholder="搜索姓名 / 单位 / 行业" autocomplete="off">
+      </div>
+    </div>
+  </section>
+
+  <!-- 核心指标 -->
+  <section class="kpis reveal" id="kpiRow">
+    <article class="card kpi" id="kpiTotal" data-c1="#a9c9ff" data-c2="#5de3d2" style="--c1:#a9c9ff;--c2:#5de3d2">
+      <div class="kpi-top"><span class="kpi-label">在册会员</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.5M18.4 20c-.2-1.7-.7-3.1-1.6-4.2 2.6.3 4.3 2.1 4.7 4.2"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count>0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note" id="noteTotal">较上次 —</span></div>
+    </article>
+
+    <article class="card kpi" style="--c1:#a8f0e4;--c2:#5de3d2">
+      <div class="kpi-top"><span class="kpi-label">会费有效</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count id="kFee">0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note">已到期 <b id="feeExpired">—</b> · 占比 <b id="pctFee">—</b></span></div>
+      <div class="meter"><i id="barFee"></i></div>
+    </article>
+
+    <article class="card kpi" style="--c1:#f3b3c8;--c2:#ea93af">
+      <div class="kpi-top"><span class="kpi-label">女性会员</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8.5" r="4.5"/><path d="M12 13v8M9 18h6"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count id="kFemale">0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note">占比 <b id="pctFemale">—</b></span></div>
+      <div class="meter"><i id="barFemale"></i></div>
+    </article>
+
+    <article class="card kpi" style="--c1:#ffb3a6;--c2:#ff7a6b">
+      <div class="kpi-top"><span class="kpi-label">中共党员</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8Z"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count id="kParty">0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note">占比 <b id="pctParty">—</b></span></div>
+      <div class="meter"><i id="barParty"></i></div>
+    </article>
+
+    <article class="card kpi" style="--c1:#f3d29a;--c2:#f0c987">
+      <div class="kpi-top"><span class="kpi-label">理事会成员</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count id="kLeader">0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note">占比 <b id="pctLeader">—</b></span></div>
+      <div class="meter"><i id="barLeader"></i></div>
+    </article>
+
+    <article class="card kpi" style="--c1:#a8f0e4;--c2:#5de3d2">
+      <div class="kpi-top"><span class="kpi-label">公益参与</span>
+        <svg class="kpi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9Z"/></svg>
+      </div>
+      <div class="kpi-val"><span class="kpi-num" data-count id="kDeed">0</span><span class="kpi-unit">人</span></div>
+      <div class="kpi-foot"><span class="kpi-note">累计 <b id="deedItems">—</b> 项好人好事</span></div>
+      <div class="meter"><i id="barDeed"></i></div>
+    </article>
+
+    <button class="card kpi add" id="addKpiBtn" type="button">
+      <span class="plus">＋</span><span>自定义指标</span>
+    </button>
+  </section>
+
+  <!-- 主体 -->
+  <section class="bento">
+
+    <!-- 地图 -->
+    <article class="card span-8 h-520 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">会员地理分布</h3>
+          <p class="card-sub">Geo Distribution</p>
+        </div>
+        <div class="card-tools">
+          <div class="tabs" id="mapTabs">
+            <button type="button" class="on" data-map="city">沈阳市</button>
+            <button type="button" data-map="province">辽宁省</button>
+          </div>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <div class="map-stage">
+          <div class="map-glow"></div>
+          <div class="map-chart" id="chartMapCity"></div>
+          <div class="map-chart hidden" id="chartMapProvince"></div>
+          <div class="map-hud" id="mapHud"><span class="k">沈阳市</span><b>—</b><em>家会员企业</em></div>
+          <div class="map-legend" id="mapLegend"></div>
+          <div class="map-scale" aria-hidden="true"><span>少</span><i></i><span>多</span></div>
+          <div class="map-stats" id="mapStats"></div>
+        </div>
+        <div class="rank" id="rankList">
+          <h4>区县 TOP</h4>
+        </div>
+      </div>
+    </article>
+
+    <!-- 结构 -->
+    <article class="card span-4 h-520 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">组织结构</h3>
+          <p class="card-sub">Composition</p>
+        </div>
+      </div>
+      <div class="struct">
+        <div class="pie-wrap">
+          <div class="chart c230" id="chartPosition"></div>
+          <div class="legend-list" id="posLegend"></div>
+        </div>
+        <div class="gender-block">
+          <div class="gender-head"><span>性别构成</span><span id="genderRatio">—</span></div>
+          <div class="gender-bar"><i class="m" id="barMale"></i><i class="f" id="barFemaleSeg"></i></div>
+          <div class="gender-legend">
+            <span>男 <b id="txtMale">—</b></span>
+            <span>女 <b id="txtFemale">—</b></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 行业 -->
+    <article class="card span-5 h-340 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">行业分布</h3>
+          <p class="card-sub">Industry Mix</p>
+        </div>
+        <div class="card-tools">
+          <span class="card-sub" id="industryHint"></span>
+          <div class="tabs" id="industryTabs">
+            <button type="button" class="on" data-view="category">门类</button>
+            <button type="button" data-view="sub">细分</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart c250" id="chartIndustry"></div>
+    </article>
+
+    <!-- 年龄 -->
+    <article class="card span-4 h-340 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">年龄结构</h3>
+          <p class="card-sub">Age Profile</p>
+        </div>
+      </div>
+      <div class="chart c250" id="chartAge"></div>
+    </article>
+
+    <!-- 政治面貌 -->
+    <article class="card span-3 h-340 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">政治面貌</h3>
+          <p class="card-sub">Political</p>
+        </div>
+      </div>
+      <div class="chart c190" id="chartPolitical"></div>
+      <div class="chip-legend" id="polLegend"></div>
+    </article>
+
+    <!-- 趋势 -->
+    <article class="card span-7 h-380 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">入会趋势</h3>
+          <p class="card-sub">Joining Trend</p>
+        </div>
+        <div class="card-tools">
+          <div class="tabs" id="trendTabs">
+            <button type="button" class="on" data-view="year">年度</button>
+            <button type="button" data-view="age">入会年龄</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart c300" id="chartTrend"></div>
+    </article>
+
+    <!-- 热力 -->
+    <article class="card span-5 h-380 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">行业 × 区域</h3>
+          <p class="card-sub">Cross Matrix</p>
+        </div>
+      </div>
+      <div class="chart c300" id="chartHeat"></div>
+    </article>
+
+    <!-- 洞察 -->
+    <article class="card span-3 h-320 reveal" id="cardTenure">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">会员会龄</h3>
+          <p class="card-sub">Tenure</p>
+        </div>
+        <span class="card-sub" id="tenureHint">—</span>
+      </div>
+      <div class="chart c250" id="chartTenure"></div>
+    </article>
+
+    <article class="card span-3 h-320 reveal" id="cardBirthday">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">生日月份</h3>
+          <p class="card-sub">Birthday Calendar</p>
+        </div>
+      </div>
+      <div class="chart c250" id="chartBirthday"></div>
+    </article>
+
+    <article class="card span-3 h-320 reveal" id="cardDeeds">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">公益贡献 TOP</h3>
+          <p class="card-sub">Good Deeds</p>
+        </div>
+      </div>
+      <div class="chart c250" id="chartDeeds"></div>
+    </article>
+
+    <article class="card span-3 h-320 reveal" id="cardAgeWarn">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">到龄关注</h3>
+          <p class="card-sub">Age Threshold</p>
+        </div>
+        <span class="card-sub" id="ageWarnHint">—</span>
+      </div>
+      <div class="chart c200" id="chartAgeWarn"></div>
+      <div class="card-list" id="ageWarnList"></div>
+      <div class="age-foot">
+        <span id="ageWarnNote">—</span>
+        <button class="link-btn" id="ageWarnExport" type="button">导出名单</button>
+      </div>
+    </article>
+
+    <!-- 治理 -->
+    <article class="card span-4 h-320 reveal" id="feeCard">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">会费状态</h3>
+          <p class="card-sub">Membership Fee</p>
+        </div>
+        <span class="card-sub" id="feeHint">—</span>
+      </div>
+      <div class="chart c200" id="chartFee"></div>
+      <div class="card-list" id="feeList"></div>
+      <div class="age-foot"><span id="feeNote">—</span></div>
+    </article>
+
+    <article class="card span-4 h-320 reveal" id="assessCard">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">年度考核</h3>
+          <p class="card-sub">Annual Review</p>
+        </div>
+        <div class="card-tools">
+          <span class="card-sub" id="assessHint"></span>
+          <div class="tabs" id="assessTabs">
+            <button type="button" class="on" data-view="score">得分</button>
+            <button type="button" data-view="activity">活动</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart c200" id="chartAssess"></div>
+      <div class="card-list" id="assessList"></div>
+      <div class="age-foot"><span id="assessNote">—</span></div>
+    </article>
+
+    <article class="card span-4 h-320 reveal" id="corpCard">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">企业画像</h3>
+          <p class="card-sub">Enterprise Profile</p>
+        </div>
+        <span class="card-sub" id="corpHint">—</span>
+      </div>
+      <div class="corp-tags" id="corpTags"></div>
+      <div class="corp-stats" id="corpStats"></div>
+    </article>
+
+    <!-- 明细 -->
+    <article class="card span-12 reveal">
+      <div class="card-hd">
+        <div>
+          <h3 class="card-title">会员明细</h3>
+          <p class="card-sub">Member Directory</p>
+        </div>
+        <div class="tbl-tools">
+          <span class="tbl-meta">共 <b id="tblCount">0</b> 人</span>
+          <button class="btn" id="exportBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            导出 CSV
+          </button>
+        </div>
+      </div>
+      <div class="tbl-scroll">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th data-sort="会员姓名">会员</th>
+              <th data-sort="职位归类">职位</th>
+              <th data-sort="单位名称">单位名称</th>
+              <th data-sort="所属行业">行业</th>
+              <th data-sort="区域">区域</th>
+              <th data-sort="政治面貌归类">政治面貌</th>
+              <th data-sort="申请年份">入会</th>
+              <th data-sort="好人好事数">公益</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span class="pager-info" id="pagerInfo">—</span>
+        <div class="pager-btns" id="pagerBtns"></div>
+      </div>
+    </article>
+
+  </section>
+
+  <footer class="footer">
+    <span>数据源 <b id="ftSource">商会BI数据.xlsx</b> · 由 <b>scripts/refresh_data.py</b> 生成，不含电话、生日等隐私字段</span>
+    <span>沈阳市年轻一代民营企业家商会 · <b id="ftYear">2026</b></span>
+  </footer>
+</div>
+
+<!-- 明细抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer" aria-live="polite">
+  <button class="drawer-close" id="drawerClose" aria-label="关闭">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
+  </button>
+  <div id="drawerBody"></div>
+</aside>
+
+<!-- 自定义指标 -->
+<div class="modal-mask" id="kpiModal">
+  <div class="modal">
+    <h3>自定义指标</h3>
+    <p class="hint">选择一个字段与取值，实时统计当前筛选范围内的会员人数。</p>
+    <div class="field">
+      <label>统计字段</label>
+      <select id="kpiField">
+        <option value="性别">性别</option>
+        <option value="政治面貌归类">政治面貌</option>
+        <option value="职位归类">职位</option>
+        <option value="所属行业">行业</option>
+        <option value="区域">区域</option>
+        <option value="年龄段">年龄段</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>取值</label>
+      <select id="kpiValue"></select>
+    </div>
+    <div class="field">
+      <label>卡片标题</label>
+      <input type="text" id="kpiTitle" placeholder="例如：女性理事">
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="kpiCancel" type="button">取消</button>
+      <button class="btn primary" id="kpiConfirm" type="button">添加</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/vendor/echarts.min.js"></script>
+<script src="assets/js/geo.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
