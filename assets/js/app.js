@@ -65,6 +65,9 @@
   let filtered = [];
   const isPublic = () => !!(state.meta && state.meta['版本'] === 'public');
   const isLockedInternal = () => !!(state.meta && state.meta['版本'] === 'public' && state.meta['内部加密']);
+  const hasInternalCache = () => {
+    try { return !!sessionStorage.getItem('shjc.internalData'); } catch (e) { return false; }
+  };
 
   /* ------------------------------------------------------------ 工具 */
   function countBy(list, key) {
@@ -157,8 +160,10 @@
     try {
       let json = null;
       try {
-        const cached = sessionStorage.getItem('shjc.internalData');
-        if (cached) json = JSON.parse(cached);
+        if (sessionStorage.getItem('shjc.internal') === '1') {
+          const cached = sessionStorage.getItem('shjc.internalData');
+          if (cached) json = JSON.parse(cached);
+        }
       } catch (e) {
         json = null;
       }
@@ -1759,14 +1764,13 @@
     if (qs.get('view') === 'province') state.view = 'province';
     const meta = state.meta || {};
     $('#updatedAt').textContent = (meta['生成时间'] || '—').replace(/-/g, '.');
-    if (meta['版本'] === 'public') {
-      document.body.classList.add('public');
-      if (meta['内部加密']) document.body.classList.add('hybrid');
-    }
+    const publicSite = meta['版本'] === 'public';
+    document.body.classList.toggle('public', publicSite);
+    document.body.classList.toggle('hybrid', publicSite && !!meta['内部加密']);
     const internalBtn = $('#internalBtn');
-    if (internalBtn) {
-      internalBtn.title = isLockedInternal() ? '进入内部模式（需要密码）' : '显示会员姓名等内部信息';
-    }
+    document.body.classList.remove('internal');
+    if (internalBtn) internalBtn.classList.remove('on');
+    state.internal = false;
     const cutoff = meta['统计截止'] || '';
     $('#heroDate').textContent = cutoff ? cutoff.replace(/-/g, '.') : '—';
 
@@ -1785,6 +1789,11 @@
         $('#internalBtn').classList.add('on');
       }
     } catch (e) { /* ignore */ }
+    if (internalBtn) {
+      if (state.internal) internalBtn.title = '返回公开模式';
+      else if (publicSite) internalBtn.title = hasInternalCache() ? '进入内部模式' : '进入内部模式（需要密码）';
+      else internalBtn.title = '显示会员姓名等内部信息';
+    }
     loadCustom();
     renderCustomCards();
 
@@ -1948,8 +1957,18 @@
   function bindStatic() {
     $('#refreshBtn').onclick = () => loadData(true);
     $('#internalBtn').onclick = () => {
-      if (isLockedInternal()) {
-        openInternalLogin();
+      if (isPublic()) {
+        if (hasInternalCache()) {
+          try { sessionStorage.setItem('shjc.internal', '1'); } catch (e) { /* ignore */ }
+          loadData();
+        } else {
+          openInternalLogin();
+        }
+        return;
+      }
+      if (hasInternalCache()) {
+        try { sessionStorage.setItem('shjc.internal', '0'); } catch (e) { /* ignore */ }
+        loadData();
         return;
       }
       setInternal(!state.internal);
