@@ -1665,8 +1665,8 @@
   /* ------------------------------------------------------------ 导出 */
   function exportCSV() {
     const rows = sortedRows();
-    const head = ['序号', '会员姓名', '会内职位', '职位归类', '单位名称', '性别', '年龄', '政治面貌', '所属行业', '区域', '城市', '申请日期', '好人好事'];
-    const body = rows.map((m) => [m.序号, m.会员姓名, m.会内职位, m.职位归类, m.单位名称, m.性别, m.年龄 || '', m.政治面貌, m.所属行业, m.区域, m.城市, m.申请日期, m.好人好事 ? '是' : '否']);
+    const head = ['序号', '会员姓名', '会内职位', '职位归类', '单位名称', '性别', '政治面貌', '所属行业', '区域', '城市', '申请日期', '好人好事'];
+    const body = rows.map((m) => [m.序号, m.会员姓名, m.会内职位, m.职位归类, m.单位名称, m.性别, m.政治面貌, m.所属行业, m.区域, m.城市, m.申请日期, m.好人好事 ? '是' : '否']);
     const csv = [head].concat(body).map((r) => r.map((v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');
