@@ -1092,13 +1092,24 @@
 
   /* ------------------------------------------------------------ 会费 */
   function renderFee() {
-    if (isPublic()) return;
     const c = getChart('chartFee');
     if (!c) return;
-    const valid = filtered.filter((m) => m.会费状态 === '有效').length;
-    const expired = filtered.filter((m) => m.会费状态 === '已到期').length;
-    const unknown = filtered.length - valid - expired;
-    $('#feeHint').textContent = pct(valid, filtered.length) + ' 在有效期';
+    const pub = isPublic();
+    let valid, expired, unknown, total;
+    if (pub) {
+      const stats = state.meta && state.meta['会费统计'];
+      if (!stats) { c.setOption(EMPTY, true); return; }
+      valid = Number(stats['有效']) || 0;
+      expired = Number(stats['已到期']) || 0;
+      unknown = Number(stats['未登记']) || 0;
+      total = valid + expired + unknown;
+    } else {
+      valid = filtered.filter((m) => m.会费状态 === '有效').length;
+      expired = filtered.filter((m) => m.会费状态 === '已到期').length;
+      unknown = filtered.length - valid - expired;
+      total = filtered.length;
+    }
+    $('#feeHint').textContent = pct(valid, total) + ' 在有效期';
     $('#feeNote').textContent = '有效 ' + valid + ' · 已到期 ' + expired + ' · 未登记 ' + unknown;
 
     if (state.internal) {
@@ -1115,7 +1126,7 @@
       }).join('') : '<div class="cl-row">当前筛选下全部有效</div>';
     }
 
-    if (!filtered.length) { c.setOption(EMPTY, true); return; }
+    if (!total) { c.setOption(EMPTY, true); return; }
     c.setOption({
       animationDuration: 800,
       tooltip: Object.assign({}, TT, {
@@ -1137,7 +1148,7 @@
         ].filter((d) => d.value > 0)
       }],
       graphic: [
-        { type: 'text', left: 'center', top: '43%', style: { text: pct(valid, filtered.length), fill: '#EEF4FF', font: '600 22px Bahnschrift, sans-serif', textAlign: 'center' } },
+        { type: 'text', left: 'center', top: '43%', style: { text: pct(valid, total), fill: '#EEF4FF', font: '600 22px Bahnschrift, sans-serif', textAlign: 'center' } },
         { type: 'text', left: 'center', top: '56%', style: { text: '会费有效', fill: '#6B7F9E', font: '10px sans-serif', textAlign: 'center' } }
       ]
     }, true);
@@ -1145,26 +1156,38 @@
 
   /* ------------------------------------------------------------ 考核 */
   function renderAssess() {
-    if (isPublic()) return;
     const c = getChart('chartAssess');
     if (!c) return;
     if (state.assessView === 'activity') { renderActivity(c); return; }
-    const vals = filtered.map((m) => m.考核总分).filter((v) => typeof v === 'number');
-    if (!vals.length) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
-    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-    const max = Math.max.apply(null, vals);
-    const min = Math.min.apply(null, vals);
     const bins = ['0 分', '1-20', '21-50', '51-100', '100+'];
-    const counts = [0, 0, 0, 0, 0];
-    vals.forEach((v) => {
-      if (v === 0) counts[0]++;
-      else if (v <= 20) counts[1]++;
-      else if (v <= 50) counts[2]++;
-      else if (v <= 100) counts[3]++;
-      else counts[4]++;
-    });
+    let counts = [0, 0, 0, 0, 0];
+    let avg, max, min, coverage;
+    if (isPublic()) {
+      const stats = state.meta && state.meta['考核统计'];
+      if (!stats) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
+      avg = Number(stats['平均分']) || 0;
+      max = Number(stats['最高']) || 0;
+      min = Number(stats['最低']) || 0;
+      coverage = Number(stats['覆盖']) || 0;
+      if (Array.isArray(stats['分档'])) counts = stats['分档'].map((v) => Number(v) || 0);
+    } else {
+      const vals = filtered.map((m) => m.考核总分).filter((v) => typeof v === 'number');
+      coverage = vals.length;
+      if (!coverage) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
+      avg = vals.reduce((a, b) => a + b, 0) / coverage;
+      max = Math.max.apply(null, vals);
+      min = Math.min.apply(null, vals);
+      vals.forEach((v) => {
+        if (v === 0) counts[0]++;
+        else if (v <= 20) counts[1]++;
+        else if (v <= 50) counts[2]++;
+        else if (v <= 100) counts[3]++;
+        else counts[4]++;
+      });
+    }
+    if (!coverage) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
     $('#assessHint').textContent = '平均 ' + Math.round(avg) + ' 分';
-    $('#assessNote').textContent = '最高 ' + max + ' · 最低 ' + min + ' · 覆盖 ' + vals.length + ' 人';
+    $('#assessNote').textContent = '最高 ' + max + ' · 最低 ' + min + ' · 覆盖 ' + coverage + ' 人';
 
     if (state.internal) {
       const sorted = filtered.filter((m) => typeof m.考核总分 === 'number').sort((a, b) => b.考核总分 - a.考核总分);
@@ -1211,21 +1234,37 @@
 
   /* ------------------------------------------------------------ 活动参与 */
   function renderActivity(c) {
-    const vals = filtered.map((m) => m.活动次数).filter((v) => typeof v === 'number');
-    if (!vals.length) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
     const bins = ['0 次', '1 次', '2 次', '3-5 次', '6 次以上'];
-    const counts = [0, 0, 0, 0, 0];
-    vals.forEach((v) => {
-      if (v === 0) counts[0]++;
-      else if (v === 1) counts[1]++;
-      else if (v === 2) counts[2]++;
-      else if (v <= 5) counts[3]++;
-      else counts[4]++;
-    });
-    const sum = vals.reduce((a, b) => a + b, 0);
-    const avg = sum / vals.length;
+    let counts = [0, 0, 0, 0, 0];
+    let sum, avg, coverage, participants, zero;
+    if (isPublic()) {
+      const stats = state.meta && state.meta['考核统计'] && state.meta['考核统计']['活动'];
+      if (!stats) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
+      coverage = Number(stats['覆盖']) || 0;
+      participants = Number(stats['参与']) || 0;
+      zero = Number(stats['零参与']) || 0;
+      sum = Number(stats['合计']) || 0;
+      avg = Number(stats['平均']) || 0;
+      if (Array.isArray(stats['分档'])) counts = stats['分档'].map((v) => Number(v) || 0);
+    } else {
+      const vals = filtered.map((m) => m.活动次数).filter((v) => typeof v === 'number');
+      coverage = vals.length;
+      if (!coverage) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
+      vals.forEach((v) => {
+        if (v === 0) counts[0]++;
+        else if (v === 1) counts[1]++;
+        else if (v === 2) counts[2]++;
+        else if (v <= 5) counts[3]++;
+        else counts[4]++;
+      });
+      sum = vals.reduce((a, b) => a + b, 0);
+      avg = sum / coverage;
+      participants = vals.filter((v) => v > 0).length;
+      zero = counts[0];
+    }
+    if (!coverage) { c.setOption(EMPTY, true); $('#assessHint').textContent = '—'; return; }
     $('#assessHint').textContent = '人均 ' + avg.toFixed(1) + ' 次';
-    $('#assessNote').textContent = '参与 ' + vals.filter((v) => v > 0).length + ' 人 · 零参与 ' + counts[0] + ' 人 · 合计 ' + Math.round(sum) + ' 人次';
+    $('#assessNote').textContent = '参与 ' + participants + ' 人 · 零参与 ' + zero + ' 人 · 合计 ' + Math.round(sum) + ' 人次';
 
     if (state.internal) {
       const sorted = filtered.filter((m) => typeof m.活动次数 === 'number').sort((a, b) => b.活动次数 - a.活动次数);
@@ -1242,7 +1281,7 @@
       tooltip: Object.assign({}, TT, {
         trigger: 'axis',
         axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(111,168,255,0.06)' } },
-        formatter: (p) => '<div style="color:#8FA6C8;font-size:11px;margin-bottom:4px">参加 ' + p[0].name + '</div><b style="font-size:15px;color:#EEF4FF">' + p[0].value + '</b> 人 · ' + pct(p[0].value, vals.length)
+        formatter: (p) => '<div style="color:#8FA6C8;font-size:11px;margin-bottom:4px">参加 ' + p[0].name + '</div><b style="font-size:15px;color:#EEF4FF">' + p[0].value + '</b> 人 · ' + pct(p[0].value, coverage)
       }),
       xAxis: {
         type: 'category', data: bins,

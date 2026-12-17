@@ -995,11 +995,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 .deed-sum b { font-family: var(--num); font-size: 14px; color: var(--gold); font-weight: 600; }
 
 /* 公开版：隐藏内部数据与名单 */
-body.public #internalBtn,
-body.public #feeCard,
-body.public #assessCard { display: none !important; }
-body.public #corpCard { grid-column: span 12; min-height: 0; }
-body.public #corpCard .corp-tags { margin-top: 12px; gap: 8px; }
+body.public #internalBtn { display: none !important; }
 body.public.hybrid #internalBtn { display: inline-flex !important; }
 
 /* 内部模式 */
