@@ -997,8 +997,7 @@ table.tbl { width: 100%; border-collapse: separate; border-spacing: 0; font-size
 /* 公开版：隐藏内部数据与名单 */
 body.public #internalBtn,
 body.public #feeCard,
-body.public #assessCard,
-body.public #corpStats { display: none !important; }
+body.public #assessCard { display: none !important; }
 body.public #corpCard { grid-column: span 12; min-height: 0; }
 body.public #cardBirthday { display: none; }
 body.public #cardTenure,

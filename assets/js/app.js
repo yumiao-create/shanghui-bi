@@ -1271,7 +1271,22 @@
       el.onclick = () => openTagDrawer(el.dataset.tag);
     });
 
-    if (isPublic()) { $('#corpStats').innerHTML = ''; $('#corpHint').textContent = tagged + ' 家有标签'; return; }
+    if (isPublic()) {
+      const stats = state.meta && state.meta['企业统计'];
+      const rows = stats ? [
+        ['平均员工数', stats['平均员工数']],
+        ['注册资金中位数', stats['注册资金中位数']],
+        ['最近一年纳税合计', stats['最近一年纳税合计']]
+      ] : [];
+      $('#corpStats').innerHTML = rows.map(([label, s]) => {
+        if (!s) return '';
+        return '<div class="corp-stat"><span>' + label + '</span><span><b>' + esc(s.value) +
+          '</b>' + (s.unit ? ' <em>' + esc(s.unit) + '</em>' : '') +
+          ' <em>样本 ' + esc(s.sample) + '</em></span></div>';
+      }).join('');
+      $('#corpHint').textContent = tagged + ' 家有标签';
+      return;
+    }
 
     const staff = filtered.map((m) => m.员工数).filter((v) => typeof v === 'number' && v > 0).sort((a, b) => a - b);
     const capital = filtered.map((m) => m.注册资金).filter((v) => typeof v === 'number' && v > 0).sort((a, b) => a - b);
