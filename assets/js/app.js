@@ -63,6 +63,19 @@
 
   const charts = {};
   let filtered = [];
+  const FEE_CARD_ORIGINAL = (() => {
+    const feeEl = $('#kFee');
+    const card = feeEl ? feeEl.closest('.kpi') : null;
+    if (!card) return null;
+    const label = $('.kpi-label', card);
+    const unit = $('.kpi-unit', card);
+    const note = $('.kpi-note', card);
+    return {
+      label: label ? label.textContent : '',
+      unit: unit ? unit.textContent : '',
+      note: note ? note.innerHTML : ''
+    };
+  })();
   const isPublic = () => !!(state.meta && state.meta['版本'] === 'public');
   const isLockedInternal = () => !!(state.meta && state.meta['版本'] === 'public' && state.meta['内部加密']);
   const hasInternalCache = () => {
@@ -322,6 +335,16 @@
       if (meter) meter.style.display = 'none';
     } else {
       animateNum($('#kFee'), feeValid);
+      // 公开模式会把会费卡片的说明换成平均年龄，切回内部模式时恢复会费卡片原文。
+      if (FEE_CARD_ORIGINAL) {
+        const card = $('#kFee').closest('.kpi');
+        $('.kpi-label', card).textContent = FEE_CARD_ORIGINAL.label;
+        $('.kpi-unit', card).textContent = FEE_CARD_ORIGINAL.unit;
+        const note = $('.kpi-note', card);
+        if (!$('#feeExpired') || !$('#pctFee')) note.innerHTML = FEE_CARD_ORIGINAL.note;
+        const meter = $('.meter', card);
+        if (meter) meter.style.display = '';
+      }
     }
     animateNum($('#kFemale'), female);
     animateNum($('#kParty'), party);
