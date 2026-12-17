@@ -1191,14 +1191,12 @@
 
     if (state.internal) {
       const sorted = filtered.filter((m) => typeof m.考核总分 === 'number').sort((a, b) => b.考核总分 - a.考核总分);
-      const top = sorted.slice(0, 5);
-      const bottom = sorted.slice(-5).reverse();
+      const top = sorted.slice(0, 20);
       const row = (m, val) => '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + esc(m.会员姓名) + '</div>' +
         '<div class="cl-sub">' + esc(m.职位归类) + ' · ' + esc(m.区域) + '</div></div>' +
         '<span class="cl-val">' + val + '</span></div>';
       $('#assessList').innerHTML =
-        '<div class="cl-head">考核前 5</div>' + top.map((m) => row(m, m.考核总分)).join('') +
-        '<div class="cl-head">后 5 位（待沟通）</div>' + bottom.map((m) => row(m, m.考核总分)).join('');
+        '<div class="cl-head">考核前 20</div>' + top.map((m) => row(m, m.考核总分)).join('');
     }
 
     c.setOption({
@@ -1271,8 +1269,7 @@
       const row = (m) => '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + esc(m.会员姓名) + '</div>' +
         '<div class="cl-sub">' + esc(m.职位归类) + ' · ' + esc(m.区域) + '</div></div>' +
         '<span class="cl-val">' + Math.round(m.活动次数) + ' 次</span></div>';
-      $('#assessList').innerHTML = '<div class="cl-head">参与最多 5 位</div>' + sorted.slice(0, 5).map(row).join('') +
-        '<div class="cl-head">未参与（前 5 位）</div>' + sorted.slice(-5).reverse().map(row).join('');
+      $('#assessList').innerHTML = '<div class="cl-head">参与最多 20 位</div>' + sorted.slice(0, 20).map(row).join('');
     }
 
     c.setOption({
