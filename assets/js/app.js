@@ -132,6 +132,11 @@
     return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  function positionLabel(m) {
+    if (!m) return '';
+    return m.职位归类 === '其他' && m.会内职位 ? m.会内职位 : (m.职位归类 || m.会内职位 || '会员');
+  }
+
   const STATIC_MODE = new URLSearchParams(location.search).get('static') === '1';
 
   function animateNum(el, to, decimals) {
@@ -1027,7 +1032,7 @@
         const cls = m.年龄 >= 45 ? 'warn' : 'near';
         const tag = m.年龄 > 45 ? '已到龄' : (m.年龄 === 45 ? '今年' : '2 年内');
         return '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + esc(m.会员姓名) + '</div>' +
-          '<div class="cl-sub">' + esc(m.区域) + ' · ' + esc(m.职位归类) + '</div></div>' +
+          '<div class="cl-sub">' + esc(m.区域) + ' · ' + esc(positionLabel(m)) + '</div></div>' +
           '<span class="cl-val">' + m.年龄 + '</span><span class="cl-tag ' + cls + '">' + tag + '</span></div>';
       }).join('') : '<div class="cl-row">当前筛选下暂无</div>';
     }
@@ -1193,7 +1198,7 @@
       const sorted = filtered.filter((m) => typeof m.考核总分 === 'number').sort((a, b) => b.考核总分 - a.考核总分);
       const top = sorted.slice(0, 20);
       const row = (m, val) => '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + esc(m.会员姓名) + '</div>' +
-        '<div class="cl-sub">' + esc(m.职位归类) + ' · ' + esc(m.区域) + '</div></div>' +
+        '<div class="cl-sub">' + esc(positionLabel(m)) + ' · ' + esc(m.区域) + '</div></div>' +
         '<span class="cl-val">' + val + '</span></div>';
       $('#assessList').innerHTML =
         '<div class="cl-head">考核前 20</div>' + top.map((m) => row(m, m.考核总分)).join('');
@@ -1267,7 +1272,7 @@
     if (state.internal) {
       const sorted = filtered.filter((m) => typeof m.活动次数 === 'number').sort((a, b) => b.活动次数 - a.活动次数);
       const row = (m) => '<div class="cl-row"><div class="cl-main"><div class="cl-name">' + esc(m.会员姓名) + '</div>' +
-        '<div class="cl-sub">' + esc(m.职位归类) + ' · ' + esc(m.区域) + '</div></div>' +
+        '<div class="cl-sub">' + esc(positionLabel(m)) + ' · ' + esc(m.区域) + '</div></div>' +
         '<span class="cl-val">' + Math.round(m.活动次数) + ' 次</span></div>';
       $('#assessList').innerHTML = '<div class="cl-head">参与最多 20 位</div>' + sorted.slice(0, 20).map(row).join('');
     }
@@ -1411,7 +1416,7 @@
           const d = p.data.meta || {};
           return '<div style="color:#EEF4FF;font-size:13px;margin-bottom:3px">' + esc(d.会员姓名) + "</div>" +
             '<div style="color:#8FA6C8;font-size:11px">' + esc(d.单位名称) + "</div>" +
-            '<div style="color:#6B7F9E;font-size:11px;margin-top:3px">' + esc(d.职位归类) + " · " + esc(d.区域) + "</div>";
+            '<div style="color:#6B7F9E;font-size:11px;margin-top:3px">' + esc(positionLabel(d)) + " · " + esc(d.区域) + "</div>";
         }
       }),
       geo: {
