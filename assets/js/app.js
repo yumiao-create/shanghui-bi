@@ -904,16 +904,26 @@
 
   /* ------------------------------------------------------------ 生日月 */
   function renderBirthday() {
-    if (isPublic()) return;
     const c = getChart('chartBirthday');
     if (!c) return;
     const counts = new Array(12).fill(0);
     let n = 0;
-    filtered.forEach((m) => {
-      if (!m['生日月']) return;
-      counts[m['生日月'] - 1]++;
-      n++;
-    });
+    if (isPublic()) {
+      const metaCounts = state.meta && state.meta['生日月份统计'];
+      if (Array.isArray(metaCounts)) {
+        for (let i = 0; i < 12; i++) {
+          const v = Number(metaCounts[i]) || 0;
+          counts[i] = v;
+          n += v;
+        }
+      }
+    } else {
+      filtered.forEach((m) => {
+        if (!m['生日月']) return;
+        counts[m['生日月'] - 1]++;
+        n++;
+      });
+    }
     if (!n) { c.setOption(EMPTY, true); return; }
     const cur = new Date().getMonth(); // 0-based
 

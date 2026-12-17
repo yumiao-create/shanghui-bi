@@ -999,10 +999,6 @@ body.public #internalBtn,
 body.public #feeCard,
 body.public #assessCard { display: none !important; }
 body.public #corpCard { grid-column: span 12; min-height: 0; }
-body.public #cardBirthday { display: none; }
-body.public #cardTenure,
-body.public #cardDeeds,
-body.public #cardAgeWarn { grid-column: span 4; }
 body.public #corpCard .corp-tags { margin-top: 12px; gap: 8px; }
 body.public.hybrid #internalBtn { display: inline-flex !important; }
 
